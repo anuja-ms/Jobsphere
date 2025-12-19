@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="utf-8">
+		<title>RegistrationForm_v10 by Colorlib</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+		<!-- LINEARICONS -->
+		<link rel="stylesheet" href="{% static 'login/fonts/linearicons/style.css' %}">
+		
+		<!-- STYLE CSS -->
+		<link rel="stylesheet" href="{% static 'login/css/style.css' %}">
+	</head>
+
+	<body>
+
+		<div class="wrapper">
+			<div class="inner">
+				<img src="{% static 'login/images/image-1.png' %}" alt="" class="image-1">
+				<form action="{% url 'login_process' %}" method="POST">
+					{% csrf_token %}
+					<h3>Hey, Please Login Here</h3>
+					<div class="form-holder">
+						<span class="lnr lnr-user"></span>
+						<input type="text" class="form-control" name="username" placeholder="Username">
+					</div>
+					<div class="form-holder">
+						<span class="lnr lnr-lock"></span>
+						<input type="password" class="form-control" name="password" placeholder="Password">
+					</div>
+					<button type="submit">
+						<span>Login</span>
+					</button>
+					<p style="color: red;">{{ error }}</p>
+
+					<!-- Forgot Password Link -->
+					<p style="text-align: center; margin-top: 10px;">
+						<a href="{% url 'forgotpassword' %}" style="color: #007bff; text-decoration: none;">Forgot Password?</a>
+					</p>
+
+					<!-- Home Button -->
+					<p style="text-align: center; margin-top: 10px;">
+						<a href="{% url 'indexguest' %}" style="background-color: #007bff; color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none;">Home</a>
+					</p>
+				</form>
+				<img src="{% static 'login/images/image-2.png' %}" alt="" class="image-2">
+			</div>
+		</div>
+		
+		<script src="{% static 'login/js/jquery-3.3.1.min.js' %}"></script>
+		<script src="{% static 'login/js/main.js' %}"></script>
+	</body>
+</html>

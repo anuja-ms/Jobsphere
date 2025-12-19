@@ -1,0 +1,46 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <br>
+                <br>
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Add District</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'district_process' %}" method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- District Name Input -->
+                        <div class="mb-3">
+                            <label for="districtname" class="form-label fw-bold">District Name</label>
+                            <input 
+                                type="text" 
+                                class="form-control" 
+                                id="districtname" 
+                                name="districtname" 
+                                placeholder="Enter district name" 
+                                required
+                            >
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check"></i> Submit
+                            </button>
+                            <a href="{% url 'viewdistricts' %}" class="btn btn-primary">
+                                <i class="fas fa-eye"></i> View Districts
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

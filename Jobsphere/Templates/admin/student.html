@@ -1,0 +1,315 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+    });
+
+    $("#district").change(function() {
+        var districtid = $(this).val();
+        $.ajax({
+            type: "POST",
+            url: "{% url 'filllocation' %}",
+            data: { did: districtid },
+            dataType: "json",
+            success: function(data) {
+                $("#location").empty();
+                $("#location").append("<option value=''>--Select Location--</option>");
+                $.each(data, function(key, val) {
+                    var row = "<option value='" + val.locationid + "'>" + val.locationname + "</option>";
+                    $("#location").append(row);
+                });
+            }
+        });
+    });
+});
+</script>
+
+
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+    });
+
+    $("#department").change(function() {
+        var departmentid = $(this).val();
+        $.ajax({
+            type: "POST",
+            url: "{% url 'fillprogram' %}",
+            data: { did: departmentid },
+            dataType: "json",
+            success: function(data) {
+                $("#program").empty();
+                $("#program").append("<option value=''>--Select Program--</option>");
+                $.each(data, function(key, val) {
+                    var row = "<option value='" + val.programid + "'>" + val.programname + "</option>";
+                    $("#program").append(row);
+                });
+            }
+        });
+    });
+});
+</script>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <br>
+                    <br>
+                    <br>
+                <div class="card-header bg-primary text-white">
+                    
+                    <h3 class="text-center">Student Registration</h3>
+
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'student_process' %}" method="POST" enctype="multipart/form-data" id="registration-form">
+                        {% csrf_token %}
+                        <!-- Student Name -->
+                        <div class="form-group mb-3">
+                            <label for="studentname">Name</label>
+                            <input type="text" class="form-control" placeholder="Enter your name" name="studentname" id="studentname" 
+                                   required pattern="[a-zA-Z ]+" title="Must contain only letters and spaces" />
+                            <div id="studentname-error" class="text-danger"></div>
+                        </div>
+                        <!-- Email -->
+                        <div class="form-group mb-3">
+                            <label for="email">Email</label>
+                            <input type="email" class="form-control" placeholder="Enter your email" name="email" id="email" 
+                                   required pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" 
+                                   title="Must be a valid email address" />
+                            <div id="email-error" class="text-danger"></div>
+                        </div>
+                        <!-- Phone -->
+                        <div class="form-group mb-3">
+                            <label for="phone">Phone</label>
+                            <input type="number" class="form-control" placeholder="Enter your phone number" name="phone" id="phone" 
+                                   required pattern="[0-9]{10}" title="Must contain 10 digits" />
+                            <div id="phone-error" class="text-danger"></div>
+                        </div>
+                        <!-- District -->
+                        <div class="form-group mb-3">
+                            <label for="district">District</label>
+                            <select class="form-control" name="district" id="district" required>
+                                <option value="">--Select District--</option>
+                                {% for d in district %}
+                                <option value="{{ d.districtid }}">{{ d.districtname }}</option>
+                                {% endfor %}
+                            </select>
+                            <div id="district-error" class="text-danger"></div>
+                        </div>
+                        <!-- Location -->
+                        <div class="form-group mb-3">
+                            <label for="location">Location</label>
+                            <select name="location" id="location" class="form-control" required>
+                                <option value="0">--Select Location--</option>
+                            </select>
+                            <div id="location-error" class="text-danger"></div>
+                        </div>
+                        <!-- Gender -->
+<div class="form-group">
+    <label>Gender</label><br />
+    <div class="d-flex">
+        <div class="form-check">
+            <input
+                class="form-check-input"
+                type="radio"
+                name="gender"
+                id="male"
+                value="Male"
+                required
+            />
+            <label class="form-check-label" for="male">
+                Male
+            </label>
+        </div>
+        <div class="form-check">
+            <input
+                class="form-check-input"
+                type="radio"
+                name="gender"
+                id="female"
+                value="Female"
+                required
+            />
+            <label class="form-check-label" for="female">
+                Female
+            </label>
+        </div>
+    </div>
+    <div id="gender-error" class="text-danger"></div>
+</div>
+
+<!-- Batch -->
+<div class="form-group mb-3">
+    <label for="batch">Batch</label>
+    <select class="form-control" name="batch" id="batch" required>
+        <option value="">--Select Batch--</option>
+        {% for b in batch %}
+        <option value="{{ b.batchid }}">{{ b.batchname }}</option>
+        {% endfor %}
+    </select>
+    <div id="batch-error" class="text-danger"></div>
+</div>
+
+<!-- Total Marks -->
+<div class="form-group mb-3">
+    <label for="totalmark">Total Marks</label>
+    <input type="number" class="form-control" placeholder="Enter total marks" name="totalmark" id="totalmark" 
+           required pattern="[0-9]+" title="Must contain only digits" />
+    <div id="totalmark-error" class="text-danger"></div>
+</div>
+
+<!-- Percentage -->
+<div class="form-group mb-3">
+    <label for="percentage">Percentage</label>
+    <input type="number" class="form-control" placeholder="Enter percentage" name="percentage" id="percentage" 
+           required pattern="[0-9]+(\.[0-9]+)?" title="Must contain only digits and decimal points" />
+    <div id="percentage-error" class="text-danger"></div>
+</div>
+
+<!-- Department -->
+<div class="form-group mb-3">
+    <label for="department">Department</label>
+    <select class="form-control" name="department" id="department" required>
+        <option value="">--Select Department--</option>
+        {% for e in department %}
+        <option value="{{ e.departmentid }}">{{ e.departmentname }}</option>
+        {% endfor %}
+    </select>
+    <div id="department-error" class="text-danger"></div>
+</div>
+
+<!-- Program -->
+<div class="form-group mb-3">
+    <label for="program">Program</label>
+    <select name="program" id="program" class="form-control" required>
+        <option value="0">--Select Program--</option>
+    </select>
+    <div id="program-error" class="text-danger"></div>
+</div>
+
+<!-- Username -->
+<div class="form-group mb-3">
+    <label for="username">Username</label>
+    <input type="text" class="form-control" placeholder="Enter your username" name="username" id="username" 
+           required pattern="[a-zA-Z0-9]+" title="Must contain only letters and digits" />
+    <div id="username-error" class="text-danger"></div>
+</div>
+
+<!-- Password -->
+<div class="form-group mb-3">
+    <label for="password">Password</label>
+    <input type="password" class="form-control" placeholder="Enter your password" name="password" id="password" 
+           required pattern=".{8,}" title="Must be at least 8 characters" />
+    <div id="password-error" class="text-danger"></div>
+</div>
+
+<!-- Photo Upload -->
+<div class="form-group mb-3">
+    <label for="photo">Upload Photo</label>
+    <input type="file" class="form-control" name="photo" id="photo" required accept="image/*" />
+    <div id="photo-error" class="text-danger"></div>
+</div>
+
+<!-- Resume Upload -->
+<div class="form-group mb-3">
+    <label for="resume">Upload Resume</label>
+    <input type="file" class="form-control" name="resume" id="resume" required accept="application/pdf" />
+    <div id="resume-error" class="text-danger"></div>
+</div>
+
+<!-- Submit Button -->
+<div class="form-group text-center">
+    <button type="submit" class="btn btn-success">Register</button>
+</div>
+<div class="form-group text-center mt-2">
+    <a href="{% url 'viewstudent' %}" class="btn btn-primary">
+        <i class="fas fa-eye"></i> Student Details View
+    </a>
+</div>
+</form>
+</div>
+</div>
+</div>
+<script>
+    $(document).ready(function() {
+        $('#registration-form').submit(function(event) {
+            var studentname = $('#studentname').val();
+            var email = $('#email').val();
+            var phone = $('#phone').val();
+            var district = $('#district').val();
+            var location = $('#location').val();
+            var gender = $('input[name="gender"]:checked').val();
+            var batch = $('#batch').val();
+            var totalmark = $('#totalmark').val();
+            var percentage = $('#percentage').val();
+            var department = $('#department').val();
+            var program = $('#program').val();
+            var username = $('#username').val();
+            var password = $('#password').val();
+            var photo = $('#photo').val();
+            var resume = $('#resume').val();
+
+            if (studentname == '') {
+                event.preventDefault();
+                alert('Please enter your name!');
+            } else if (email == '') {
+                event.preventDefault();
+                alert('Please enter your email!');
+            } else if (phone == '') {
+                event.preventDefault();
+                alert('Please enter your phone number!');
+            } else if (district == '') {
+                event.preventDefault();
+                alert('Please select your district!');
+            } else if (location == '') {
+                event.preventDefault();
+                alert('Please select your location!');
+            } else if (gender == undefined) {
+                event.preventDefault();
+                alert('Please select your gender!');
+            } else if (batch == '') {
+                event.preventDefault();
+                alert('Please select your batch!');
+            } else if (totalmark == '') {
+                event.preventDefault();
+                alert('Please enter your total marks!');
+            } else if (percentage == '') {
+                event.preventDefault();
+                alert('Please enter your percentage!');
+            } else if (department == '') {
+                event.preventDefault();
+                alert('Please select your department!');
+            } else if (program == '') {
+                event.preventDefault();
+                alert('Please select your program!');
+            } else if (username == '') {
+                event.preventDefault();
+                alert('Please enter your username!');
+            } else if (password == '') {
+                event.preventDefault();
+                alert('Please enter your password!');
+            } else if (photo == '') {
+                event.preventDefault();
+                alert('Please upload your photo!');
+            } else if (resume == '') {
+                event.preventDefault();
+                alert('Please upload your resume!');
+            }
+        });
+    });
+</script>
+
+</div> <!-- Closing tag for the container div -->
+</body>
+</html>
+
+{% include 'admin/footer.html' %}

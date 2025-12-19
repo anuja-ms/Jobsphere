@@ -1,0 +1,87 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+      
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white text-center">
+                  <br>
+                  <br>
+                    <h3><i class="fas fa-user-edit"></i> Edit Student Details</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'editstudent' student.studentid %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="form-group mb-3">
+                            <label for="studentname"><i class="fas fa-user"></i> Name</label>
+                            <input type="text" class="form-control" name="studentname" id="studentname" value="{{ student.studentname }}" required />
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="email"><i class="fas fa-envelope"></i> Email</label>
+                            <input type="email" class="form-control" name="email" id="email" value="{{ student.email }}" required />
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="phone"><i class="fas fa-phone"></i> Phone</label>
+                            <input type="number" class="form-control" name="phone" id="phone" value="{{ student.phone}}" required />
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label><i class="fas fa-venus-mars"></i> Gender</label>
+                            <div class="d-flex">
+                                <div class="form-check me-3">
+                                    <input class="form-check-input" type="radio" name="gender" value="Male" {% if student.gender == "Male" %}checked{% endif %}>
+                                    <label class="form-check-label">Male</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="gender" value="Female" {% if student.gender == "Female" %}checked{% endif %}>
+                                    <label class="form-check-label">Female</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="totalmark"><i class="fas fa-chart-bar"></i> Total Marks</label>
+                            <input type="text" class="form-control" name="totalmark" id="totalmark" value="{{ student.totalmark}}" required />
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="percentage"><i class="fas fa-percentage"></i> Percentage</label>
+                            <input type="text" class="form-control" name="percentage" id="percentage" value="{{ student.percentage}}" required />
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label><i class="fas fa-image"></i> Student Image</label>
+                            <input type="hidden" name="oldimage" value="{{ student.photo }}">
+                            <div class="mb-2">
+                                <img src="/images/{{ student.photo }}" class="img-thumbnail" style="width: 100px; height: 100px;">
+                            </div>
+                            <input type="file" name="photo" class="form-control">
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label><i class="fas fa-file-pdf"></i> Resume</label>
+                            <input type="hidden" name="oldresume" value="{{ student.resume }}">
+                            <div class="mb-2">
+                                <a href="/images/{{ student.resume }}" target="_blank" class="btn btn-secondary"><i class="fas fa-file-download"></i> View Resume</a>
+                            </div>
+                            <input type="file" name="resume" class="form-control">
+                        </div>
+                        
+                        <div class="form-group text-center">
+                            <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

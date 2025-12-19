@@ -1,0 +1,72 @@
+{% load static %}
+{% include 'company/header.html' %}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10 col-sm-12">
+            <div class="card shadow-lg border-0 rounded">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3><i class="bi bi-file-earmark-plus"></i> Job Registration</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'jobpost_process' %}" method="POST" enctype="multipart/form-data"> 
+                        {% csrf_token %}
+                        <div class="row gy-3">
+                            <!-- Job Requirements -->
+                            <div class="col-md-12">
+                                <h5><i class="bi bi-briefcase"></i> Job Requirements</h5>
+                                <div class="form-group">
+                                    <textarea class="form-control" id="requirment" name="requirment" rows="4" placeholder="Enter the Requirement details" required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Cutoff Mark -->
+                            <div class="col-md-12">
+                                <h5><i class="bi bi-percent"></i> Cut-off Mark</h5>
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="cutoff" name="cutoff" placeholder="Enter the Cutoff mark" required>
+                                    <label for="cutoff">Enter the Cutoff mark</label>
+                                </div>
+                            </div>
+
+                            <!-- Application End Date -->
+                            <div class="col-md-12">
+                                <h5><i class="bi bi-calendar-date"></i> Application End Date</h5>
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="enddate" name="enddate" required>
+                                    <label for="enddate">Select Application End Date</label>
+                                </div>
+                            </div>
+
+                            <!-- Remark -->
+                            <div class="col-md-12">
+                                <h5><i class="bi bi-chat-left-text"></i>Post Name</h5>
+                                <div class="form-floating">
+                                    <input type="text" class="form-control" id="remark" name="remark" placeholder="Enter the remark" required>
+                                    <label for="remark">Enter your Post name</label>
+                                </div>
+                            </div>
+
+                            <!-- Upload Image -->
+                            <div class="col-md-12">
+                                <h5><i class="bi bi-upload"></i> Upload Post Image</h5>
+                                <div class="form-group">
+                                    <input type="file" class="form-control" name="photo" id="photo" required>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="col-md-12">
+                                <button class="btn btn-primary w-100 py-3" type="submit">
+                                    <i class="bi bi-send-fill"></i> Post Job
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'company/footer.html' %}

@@ -1,0 +1,51 @@
+{% load static %}
+{% include 'admin/header.html' %}
+<div class="container text-center mt-5">
+    <br><br>
+    <h3>Student Distribution by Program</h3> <!-- Dynamic Heading -->
+    <div id="chart-container" style="max-width: 600px; margin: auto;">
+        <canvas id="pie-chart"></canvas>
+    </div>
+</div>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById('pie-chart').getContext('2d');
+
+        var config = {
+            type: 'pie',
+            data: {
+                labels: {% autoescape off %} {{ labels|safe }} {% endautoescape %},
+                datasets: [{
+                    data: {% autoescape off %} {{ data|safe }} {% endautoescape %},
+                    backgroundColor: [
+                        '#FF5733', '#33FF57', '#3357FF', '#FF33A1', '#FFDB33'
+                    ],
+                    borderColor: '#ffffff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            font: {
+                                size: 14
+                            }
+                        }
+                    }
+                }
+            }
+        };
+
+        new Chart(ctx, config);
+    });
+</script>
+
+{% include 'admin/footer.html' %}

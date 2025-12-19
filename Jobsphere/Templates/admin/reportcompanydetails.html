@@ -1,0 +1,55 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-round">
+            <div class="card-header"><br><br><br><br>
+                <div class="card-head-row card-tools-still-right">
+                      <h4 class="card-title">Company Details</h4>
+                </div>
+               <center><p class="card-category">List of confirmed companies</p></center>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive table-hover table-sales">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Logo</th>
+                                <th>Company Name</th>
+                                <th class="text-end">Email</th>
+                                <th class="text-end">Phone</th>
+                                <th class="text-end">Location</th>
+                                <th class="text-end">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in company %}
+                            <tr>
+                                <td>
+                                    {% if c.logo %}
+                                        <img src="{{ c.logo.url }}" alt="Company Logo" style="width: 150px; height: auto;">
+                                    {% else %}
+                                        No Logo
+                                    {% endif %}
+                                </td>
+                                <td>{{ c.companyname }}</td>
+                                <td class="text-end">{{ c.email }}</td>
+                                <td class="text-end">{{ c.phone }}</td>
+                                <td class="text-end">{{ c.locationid.locationname }}</td>
+                                <td class="text-end">{{ c.description }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No confirmed companies found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>    
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

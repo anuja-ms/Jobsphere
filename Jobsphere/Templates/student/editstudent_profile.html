@@ -1,0 +1,91 @@
+{% load static %}
+{% include 'student/header.html' %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    .form-container {
+        max-width: 600px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .form-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+    .form-group label {
+        font-weight: bold;
+        width: 150px;
+    }
+    .form-group input, .form-group select {
+        flex: 1;
+    }
+    .profile-photo {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        margin: 0 auto 15px;
+    }
+    .change-photo-btn {
+        display: block;
+        margin: 10px auto;
+    }
+</style>
+<div class="container mt-5 form-container">
+    <form action="{% url 'editstudent_profile' student.studentid %}" method="POST" enctype="multipart/form-data">
+
+    <h2 class="mb-4 text-center">Edit Student Profile</h2>
+    <input type="hidden" name="oldimage" value="{{ student.photo }}">
+    <img src="{{ student.photo.url }}" class="profile-photo border" alt="Student Photo">
+    <label for="photo" class="btn btn-primary btn-sm change-photo-btn"><i class="fas fa-image"></i> Change Photo</label>
+    <input type="file" name="photo" id="photo" class="form-control d-none ">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name"><i class="fas fa-user"></i> Name</label>
+            <input type="text" name="name" class="form-control" value="{{ student.studentname }}" required>
+        </div>
+        <div class="form-group">
+            <label for="email"><i class="fas fa-envelope"></i> Email</label>
+            <input type="email" name="email" class="form-control" value="{{ student.email }}" required>
+        </div>
+        <div class="form-group">
+            <label for="phone"><i class="fas fa-phone"></i> Phone</label>
+            <input type="text" name="phone" class="form-control" value="{{ student.phone }}" required>
+        </div>
+        <div class="form-group">
+            <label for="gender"><i class="fas fa-venus-mars"></i> Gender</label>
+            <input type="text" name="gender" class="form-control" value="{{ student.gender }}" readonly>
+        </div>
+        <div class="form-group">
+            <label for="totalmark"><i class="fas fa-chart-line"></i> Total Marks</label>
+            <input type="number" name="totalmark" class="form-control" value="{{ student.totalmark }}" required>
+        </div>
+        <div class="form-group">
+            <label for="percentage"><i class="fas fa-percentage"></i> Percentage</label>
+            <input type="number" name="percentage" class="form-control" value="{{ student.percentage }}" required>
+        </div>
+        <div class="form-group">
+            <label for="location"><i class="fas fa-map-marker-alt"></i> Location</label>
+            <input type="text" name="location" class="form-control" value="{{ student.locationid.locationname }}" readonly>
+        </div>
+        <div class="form-group">
+            <label for="program"><i class="fas fa-graduation-cap"></i> Program</label>
+            <input type="text" name="program" class="form-control" value="{{ student.programid.programname }}" required>
+        </div>
+        <div class="form-group">
+            <label for="batch"><i class="fas fa-users"></i> Batch</label>
+            <input type="text" name="batch" class="form-control" value="{{ student.batchid.batchname }}" readonly>
+        </div>
+        <div class="form-group">
+            <label for="resume"><i class="fas fa-file"></i> Resume</label>
+            <a href="{{ student.resume.url }}" target="_blank" class="btn btn-link">View Current Resume</a>
+            <input type="file" name="resume" class="form-control">
+        </div>
+        <button type="submit" class="btn btn-success w-100"><i class="fas fa-save"></i> Save Changes</button>
+    </form>
+</div>
+{% include 'student/footer.html' %}

@@ -1,0 +1,191 @@
+{% load static %}
+
+{% include 'admin/header.html' %}
+<style>
+    .card {
+        transition: transform 0.3s ease-in-out;
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .icon-big {
+        font-size: 2rem;
+    }
+
+    .table th, .table td {
+        vertical-align: middle !important;
+        text-align: center;
+    }
+
+    .table th {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .card-title {
+        font-weight: bold;
+    }
+</style>
+
+<div class="container">
+    <div class="page-inner">
+        <div class="d-flex justify-content-between align-items-center pt-2 pb-4">
+            <div>
+                <h3 class="fw-bold">Admin Dashboard - JobSphere</h3>
+                <h6 class="text-muted">Monitor and manage student placements and company partnerships</h6>
+            </div>
+            <div>
+                
+                <a href="{% url 'student' %}" class="btn btn-primary">Add Students</a>
+            </div>
+        </div>
+        
+        <div class="row text-center">
+            <div class="col-md-3 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-users icon-big text-primary"></i>
+                        <h4>Visitors</h4>
+                        <p>1,294</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-user-check icon-big text-success"></i>
+                        <h4>Placed Students</h4>
+                        <p>120</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="fas fa-building icon-big text-warning"></i>
+                        <h4>Companies</h4>
+                        <p>20</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <i class="far fa-check-circle icon-big text-secondary"></i>
+                        <h4>Total Students</h4>
+                        <p>300</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="text-center my-4">Student Statistics Dashboard</h2>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h4 class="card-title">Student Distribution by Program</h4>
+                    <canvas id="pie-chart"></canvas>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card p-3">
+                    <h4 class="card-title">Placed Students by Department</h4>
+                    <canvas id="bar-chart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card p-3 mt-4">
+            <h4 class="card-title text-center">Company Details</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Logo</th>
+                            <th>Company Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Location</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in company %}
+                        <tr>
+                            <td>{% if c.logo %}<img src="{{ c.logo.url }}" class="img-thumbnail" style="width: 80px;">{% else %}No Logo{% endif %}</td>
+                            <td>{{ c.companyname }}</td>
+                            <td>{{ c.email }}</td>
+                            <td>{{ c.phone }}</td>
+                            <td>{{ c.locationid.locationname }}</td>
+                            <td>{{ c.description }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6">No confirmed companies found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        new Chart(document.getElementById('pie-chart').getContext('2d'), {
+            type: 'pie',
+            data: {
+                labels: {{ pie_labels|safe }},
+                datasets: [{ data: {{ pie_data|safe }}, backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#FF33A1', '#FFDB33'] }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        labels: {
+                            generateLabels: function(chart) {
+                                return chart.data.labels.map(function(label, i) {
+                                    return {
+                                        text: label || 'Student Count',
+                                        fillStyle: chart.data.datasets[0].backgroundColor[i]
+                                    };
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('bar-chart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: {{ bar_labels|safe }},
+                datasets: [{ data: {{ bar_data|safe }}, backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#FF33A1', '#FFDB33'] }]
+            },
+            options: {
+                scales: { y: { beginAtZero: true } },
+                plugins: {
+                    legend: {
+                        labels: {
+                            generateLabels: function(chart) {
+                                return chart.data.labels.map(function(label, i) {
+                                    return {
+                                        text: label || 'Student Count',
+                                        fillStyle: chart.data.datasets[0].backgroundColor[i]
+                                    };
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+{% include 'admin/footer.html' %}

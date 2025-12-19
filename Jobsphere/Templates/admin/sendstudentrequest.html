@@ -1,0 +1,142 @@
+{% load static %}
+{% include 'admin/header.html' %}
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+    });
+
+    // Load programs when department changes
+    $("#department").change(function() {
+        var departmentid = $(this).val();
+        $.ajax({
+            type: "POST",
+            url: "{% url 'fillprogram' %}",
+            data: { did: departmentid },
+            dataType: "json",
+            success: function(data) {
+                $("#program").empty();
+                $("#program").append("<option value=''>--Select Program--</option>");
+                $.each(data, function(key, val) {
+                    var row = "<option value='" + val.programid + "'>" + val.programname + "</option>";
+                    $("#program").append(row);
+                });
+            }
+        });
+    });
+
+    // Load students when program changes
+    $('#program').change(function () {
+        var programid = $(this).val();
+        var jobid=$('#jobid').val();
+        var batch=$('#batch').val();
+       // alert(jobid);
+        $.ajax({
+            type: "POST",
+            url: '{% url "fillstudent" %}',
+            data: { lid: programid,
+                jobid:jobid,
+                batch:batch,
+             },
+            dataType: "json",
+            success: function (data) {
+                $('#students').empty();
+                var s = 1;
+                $.each(data, function (key, val) {
+                    var row = '<tr>' +
+                                '<td>' + s++ + '</td>' +
+                                '<td><img src="/images/' + val.photo + '" class="img-fluid rounded" style="width: 50px; height: 50px;"></td>' +
+                                '<td>' + val.studentname + '</td>' +
+                                '<td>' + val.email + '</td>' +
+                                '<td>' + val.percentage + '</td>' +
+                                '<td><input type="checkbox" name="selected_students[]" value="' + val.studentid + '"></td>' +
+                              '</tr>';
+                    $('#students').append(row);
+                });
+            }
+        });
+    });
+});
+</script>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-md-12">
+            <div class="card shadow-lg p-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>Send Request</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'studnetrequest_process' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="scheduleid" value="{{ student.scheduleid }}">
+                        <div class="row">
+                            <!-- Batch Selection -->
+                            <div class="col-md-6 mb-3">
+                                <label for="batch" class="form-label fw-bold">Batch</label>
+                                <select class="form-control" name="batch" id="batch" required>
+                                    <option value="">--Select Batch--</option>
+                                    {% for b in batch %}
+                                        <option value="{{ b.batchid }}">{{ b.batchname }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                    
+                            <!-- Department Selection -->
+                            <div class="col-md-6 mb-3">
+                                <label for="department" class="form-label fw-bold">Department</label>
+                                <select class="form-control" name="department" id="department" required>
+                                    <option value="">--Select Department--</option>
+                                    {% for e in department %}
+                                        <option value="{{ e.departmentid }}">{{ e.departmentname }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    
+                        <div class="row">
+                            <!-- Hidden Request ID -->
+                            <input type="hidden" id="jobid" value="{{ student.requestid.jobid.jobid }}">
+                            <!-- <input type="hidden" id="scheduleid" name="scheduleid" value="{{ schedule_id }}"> -->
+                            <input type="hidden" id="requestid" name="requestid" value="{{ student.requestid.requestid }}">
+                    
+                            <!-- Program Selection -->
+                            <div class="col-md-6 mb-3">
+                                <label for="program" class="form-label fw-bold">Program</label>
+                                <select name="program" id="program" class="form-control" required>
+                                    <option value="">--Select Program--</option>
+                                </select>
+                            </div>
+                        </div>
+                    
+                        <!-- Student Table -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered text-center align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Sl no</th>
+                                        <th>Photo</th>
+                                        <th>Student Name</th>
+                                        <th>Email</th>
+                                        <th>Percentage</th>
+                                        <th>Select</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students">
+                                    <!-- Student details will be appended here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    
+                        <!-- Submit Button -->
+                        <div class="d-flex justify-content-center">
+                            <button type="submit" class="btn btn-success w-50 mt-3">Send Request</button>
+                        </div>
+                    </form>
+                    
+                </div>
+            </div>
+        </div>
+    </div> 
+</div>

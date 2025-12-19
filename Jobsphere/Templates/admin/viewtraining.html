@@ -1,0 +1,98 @@
+{% load static %}
+{% include 'admin/header.html' %}
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+
+<script>
+  $(document).ready(function() {
+    $.ajaxSetup({
+      headers: { "X-CSRFToken": '{{csrf_token}}' }
+    });
+
+    $('#programid').change(function () {
+      var programid = $(this).val();
+      $('#trainings').html('<tr><td colspan="8" class="text-center">Loading...</td></tr>');
+
+      $.ajax({
+        type: "POST",
+        url: '{% url "filltraining" %}',
+        data: { pid: programid },
+        dataType: "json",
+        success: function (data) {
+          $('#trainings').empty();
+          let s = 1;
+
+          $.each(data, function (key, val) {
+            var id = val.classid;
+            var editurl = '{% url "edittraining" 0 %}'.replace('0', id);
+            var deleteurl = '{% url "deletetraining" 0 %}'.replace('0', id);
+
+            var row = `<tr>
+                         <td>${s++}</td>
+                         <td>${val.classname}</td>
+                         <td>${val.scheduldate}</td>
+                         <td>${val.classtype}</td>
+                         <td>${val.hour}</td>
+                         <td>${val.details}</td>
+                         <td>${val.batchid__batchname}</td>
+                         <td>
+                            <a href="${editurl}" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="${deleteurl}" class="btn btn-danger btn-sm">Delete</a>
+                         </td>
+                       </tr>`;
+            $('#trainings').append(row);
+          });
+
+          if (data.length === 0) {
+            $('#trainings').html('<tr><td colspan="8" class="text-center text-muted">No training classes found</td></tr>');
+          }
+        }
+      });
+    });
+  });
+</script>
+
+<div class="container mt-4">
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <br>
+          <br>
+            <h4 class="text-center">Training Classes</h4>
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label for="programid"><strong>Select Program:</strong></label>
+                <select name="programid" id="programid" class="form-control">
+                    <option value="">Select a Program</option>
+                    {% for p in training %}
+                    <option value="{{ p.programid }}">{{ p.programname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="table-responsive mt-4">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-secondary text-white text-center">
+                        <tr>
+                            <th>Sl No</th>
+                            <th>Class Name</th>
+                            <th>Scheduled Date</th>
+                            <th>Class Type</th>
+                            <th>Hours</th>
+                            <th>Details</th>
+                            <th>Batch</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trainings">
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">Select a program to view training classes</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% include 'admin/footer.html' %}

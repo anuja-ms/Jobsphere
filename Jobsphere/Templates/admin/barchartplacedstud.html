@@ -1,0 +1,87 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="container text-center mt-5">
+    <br><br>
+    <h3>Placed Students</h3> <!-- Dynamic Heading -->
+    <div id="chart-container" style="max-width: 800px; margin: auto;">
+        <canvas id="bar-chart"></canvas>
+    </div>
+</div>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var ctx = document.getElementById('bar-chart').getContext('2d');
+
+        // Debug: Check if labels and data are correctly passed
+        console.log("Raw labels:", '{{ labels }}');  
+        console.log("Raw data:", '{{ data }}');  
+
+        // Convert Django context variables into JavaScript arrays safely
+        var labels = {{ labels|safe }};  
+        var data = {{ data|safe }};  
+
+        // Debug: Log parsed values
+        console.log("Parsed labels:", labels);
+        console.log("Parsed data:", data);
+
+        // Ensure labels and data are valid before initializing the chart
+        if (!Array.isArray(labels) || !Array.isArray(data) || labels.length === 0 || data.length === 0) {
+            console.error("Error: Labels or data are empty or not arrays.");
+            return; // Stop execution if data is invalid
+        }
+
+        // Generate background colors dynamically
+        var backgroundColors = [
+            'rgba(255, 87, 51, 0.7)',   // Red
+            'rgba(51, 255, 87, 0.7)',   // Green
+            'rgba(51, 87, 255, 0.7)',   // Blue
+            'rgba(255, 51, 161, 0.7)',  // Pink
+            'rgba(255, 219, 51, 0.7)',  // Yellow
+            'rgba(255, 140, 0, 0.7)',   // Orange
+            'rgba(138, 43, 226, 0.7)',  // Purple
+            'rgba(0, 206, 209, 0.7)',   // Cyan
+            'rgba(220, 20, 60, 0.7)',   // Crimson
+            'rgba(127, 255, 0, 0.7)'    // Chartreuse Green
+        ];
+
+        // Assign colors dynamically
+        var dynamicColors = labels.map((_, index) => backgroundColors[index % backgroundColors.length]);
+
+        // Create the chart
+        var config = {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Student Count',
+                    data: data,
+                    backgroundColor: dynamicColors,
+                    borderColor: 'rgba(255, 255, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false // Hide legend since it's a single dataset
+                    }
+                }
+            }
+        };
+
+        new Chart(ctx, config);
+    });
+</script>
+
+{% include 'admin/footer.html' %}

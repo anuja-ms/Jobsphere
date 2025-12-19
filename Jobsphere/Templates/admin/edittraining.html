@@ -1,0 +1,70 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>Update Training Class</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'edittraining' training.classid %}" method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- Class Name -->
+                        <div class="form-group mb-3">
+                            <label for="classname">Class Name</label>
+                            <input type="text" class="form-control" name="classname" id="classname" placeholder="Enter class name" value="{{ training.classname }}" required>
+                        </div>
+                        
+                        <!-- Scheduled Date -->
+                        <div class="form-group mb-3">
+                            <label for="scheduldate">Scheduled Date</label>
+                            <input type="date" class="form-control" name="date" id="scheduldate" value="{{ training.scheduldate }}" required>
+                        </div>
+
+                        <!-- Class Type -->
+                        <div class="form-group mb-3">
+                            <label for="classtype">Class Type</label>
+                            <input type="text" class="form-control" name="classtype" id="classtype" placeholder="Enter class type" value="{{ training.classtype }}" required>
+                        </div>
+
+                        <!-- Class Duration (Hour) -->
+                        <div class="form-group mb-3">
+                            <label for="hour">Duration (Hours)</label>
+                            <input type="number" class="form-control" name="hour" id="hour" placeholder="Enter class duration" value="{{ training.hour }}" min="1" required>
+                        </div>
+
+                        <!-- Details -->
+                        <div class="form-group mb-3">
+                            <label for="details">Details</label>
+                            <textarea class="form-control" name="details" id="details" rows="3" placeholder="Enter class details">{{ training.details }}</textarea>
+                        </div>
+
+                        <!-- Batch Selection -->
+                        <div class="form-group mb-3">
+                            <label for="batchid">Select Batch</label>
+                            <select name="batchid" id="batchid" class="form-control" required>
+                                <option value="">Select Batch</option>
+                                {% for c in batch %}
+                                <option value="{{ c.batchid }}" {% if c.batchid == training.batchid_id %}selected{% endif %}>
+                                    {{ c.batchname }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="form-group text-center">
+                            <button type="submit" class="btn btn-success px-4">Update</button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

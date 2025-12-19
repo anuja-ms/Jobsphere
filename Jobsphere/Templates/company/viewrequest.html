@@ -1,0 +1,56 @@
+{% load static %}
+
+{% include 'company/header.html' %}
+
+<!-- Font Awesome for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<div class="container my-4">
+    <div class="card shadow-lg rounded">
+        <div class="card-header bg-primary text-white text-center">
+            <h3 class="mb-0"><i class="fas fa-list-alt"></i> Job Requests</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th><i class="fas fa-clipboard-list"></i> Requirements</th>
+                            <th><i class="fas fa-chart-line"></i> Cutoff Mark</th>
+                            <th><i class="fas fa-users"></i> Student Count</th>
+                            <th><i class="fas fa-cogs"></i> Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in requests %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ c.jobid.requirment }}</td>
+                            <td>{{ c.jobid.cutoff }}</td>
+                            <td>{{ c.studentno }}</td>
+                            <td>
+                                <a href="{% url 'request_process' id=c.requestid %}" 
+                                   class="btn btn-sm btn-success">
+                                    <i class="fas fa-check-circle"></i> Accept
+                                </a>
+                                <a href="{% url 'rejectrequest' id=c.requestid %}" 
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirm('Are you sure you want to reject this job?')">
+                                    <i class="fas fa-times-circle"></i> Reject
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-muted">No job requests available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'company/footer.html' %}

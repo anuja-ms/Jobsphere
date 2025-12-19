@@ -1,0 +1,49 @@
+{% load static %}
+{% include 'admin/header.html' %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <br><br><br>
+            <div class="card-header">
+                <div class="card-title"> Placement Schedules</div>
+                <br>
+                <br>
+            </div>
+            <div class="form-group form-inline">
+               <table class="table">
+                <thead>
+                    <tr>
+                        <th>Sl no</th>
+                        <th>Job</th>
+                        <th>Cutt-Off</th>
+                        <th>Status</th>
+                        
+                        <th>Assign Students</th>
+                      
+                    </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in schedules %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ c.requestid.jobid.requirment }}</td>
+                            <td>{{ c.requestid.jobid.cutoff }}</td>
+                            <td>{{ c.requestid.status }}</td>
+                          
+                            <td>
+                                <a href="{% url 'sendcompanyrequest' id=c.scheduleid %}" 
+                                class="btn btn-danger">Assign</a>
+                             
+
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+                    </tbody>
+               </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

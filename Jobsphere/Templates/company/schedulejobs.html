@@ -1,0 +1,118 @@
+{% load static %}
+{% include 'company/header.html' %}
+
+<!-- jQuery -->
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+    $(document).ready(function () {
+        $.ajaxSetup({
+            headers: { "X-CSRFToken": '{{ csrf_token }}' }
+        });
+
+        $('#stage').change(function () {
+            var requestid = $('#requestid').val();
+
+            $.ajax({
+                type: "POST",
+                url: '{% url "fillstudentscompany" %}',
+                data: { requestid: requestid },
+                dataType: "json",
+                success: function (data) {
+                    $('#details').empty(); // Clear the table first
+                    let s = 1;
+
+                    $.each(data, function (key, val) {
+                        var row = `<tr>
+                            <td>${s++}</td>
+                            <td><img src="/images/${val.studentid__photo}" class="rounded-circle img-fluid" width="60"></td>
+                            <td>${val.studentid__studentname}</td>
+                            <td>${val.studentid__email}</td>
+                            <td>${val.studentid__percentage}%</td>
+                            <td>
+                                <input type="hidden" name="selected_students1[]" value="${val.studentid__studentid}">
+                                <input type="checkbox" name="selected_students[]" value="${val.studentid__studentid}" class="form-check-input student-checkbox">
+                            </td>
+                        </tr>`;
+                        $('#details').append(row);
+                    });
+
+                    // Add schedule date input row
+                    var today = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
+
+                    var dateRow = `<tr>
+                    <td colspan="6">
+                       <label class="fw-bold">Select Schedule Date:</label>
+                       <input type="date" name="schedule_date" id="schedule_date" class="form-control w-50 mx-auto" required min="${today}">
+                    </td> 
+                    </tr>`;
+                    $('#details').append(dateRow);
+                }
+            });
+        });
+
+        $('form').submit(function (e) {
+            if ($('.student-checkbox:checked').length === 0) {
+                alert("Please select at least one student before submitting.");
+                e.preventDefault();
+            }
+        });
+    });
+</script>
+
+<!-- Page Content -->
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-md-12">
+            <div class="card shadow-lg p-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3><i class="fas fa-calendar-alt"></i> Schedule Job</h3>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'schedulejobs_process' %}" method="POST">
+                        {% csrf_token %}
+
+                        <!-- Stage Selection -->
+                        <div class="col-md-6 mb-3 mx-auto">
+                            <label for="stage" class="form-label fw-bold"><i class="fas fa-tasks"></i> Select Stage</label>
+                            <select class="form-control" name="stage" id="stage" required>
+                                <option value="">-- Select Stage --</option>
+                                {% for key, value in options.items %}
+                                    {% if key not in existing_stages %}
+                                        <option value="{{ key }}">{{ value }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Student Table -->
+                        <div class="table-responsive">
+                            <table class="table table-bordered text-center align-middle">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>Sl</th>
+                                        <th><i class="fas fa-user-circle"></i> Photo</th>
+                                        <th><i class="fas fa-user"></i> Student Name</th>
+                                        <th><i class="fas fa-envelope"></i> Email</th>
+                                        <th><i class="fas fa-chart-line"></i> Percentage</th>
+                                        <th><i class="fas fa-check-square"></i> Select</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="details"></tbody>
+                            </table>
+                            <input type="hidden" id="requestid" name="requestid" value="{{ requestid }}">
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-flex justify-content-center">
+                            <button type="submit" class="btn btn-success w-50 mt-3">
+                                <i class="fas fa-paper-plane"></i> Send Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'company/footer.html' %}

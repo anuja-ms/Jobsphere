@@ -1,0 +1,44 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4>Add Location</h4>
+                </div>
+                <div class="card-body">
+                    <form action="{% url 'editlocation' location.locationid %}" method="POST">
+                        {% csrf_token %}
+                        
+                        <!-- District Selection -->
+                        <div class="mb-3">
+                            <label for="district" class="form-label fw-bold">District Name</label>
+                            <select name="districtid" id="district" class="form-control" required>
+                                <option value="">Select District</option>
+                                {% for d in district %}
+                                
+                         <option value="{{ d.districtid }}" {%if d.districtid == location.districtid_id %} selected="selected" {% endif %}>{{ d.districtname }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Location Name Input -->
+                        <div class="mb-3">
+                            <label for="locationname" class="form-label fw-bold">Location Name</label>
+                            <input type="text" name="locationname" value="{{location.locationname}}" id="locationname" class="form-control" placeholder="Enter location name" required>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success">Update Location</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

@@ -1,0 +1,53 @@
+{% load static %}
+
+{% include 'company/header.html' %}
+
+<div class="container my-4">
+    <div class="card shadow-lg rounded">
+        <div class="card-header bg-warning text-white">
+            <h3 class="mb-0 text-center">Edit Job Listing</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label">Job Requirements</label>
+                    <textarea name="requirement" class="form-control" rows="3" required>{{ job.requirment }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Cutoff Mark</label>
+                    <input type="number" name="cutoff" class="form-control" value="{{ job.cutoff }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Current Job Photo</label><br>
+                    <img src="{{ job.photo.url }}" alt="Job Image" class="img-thumbnail" width="100">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Upload New Job Photo (Optional)</label>
+                    <input type="file" name="photo" class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Application End Date</label>
+                    <input type="date" name="applicationend" class="form-control" value="{{ job.applicationend|date:'Y-m-d' }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Remark</label>
+                    <input type="text" name="remark" class="form-control" value="{{ job.remark }}">
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'viewavailable' %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-warning"><i class="fas fa-save"></i> Update Job</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% include 'company/footer.html' %}

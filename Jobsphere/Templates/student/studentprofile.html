@@ -1,0 +1,53 @@
+{% load static %}
+{% include 'student/header.html' %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    .profile-photo {
+        width: 200px;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 4px solid #ddd;
+    }
+    .profile-info p {
+        font-size: 16px;
+        margin: 5px 0;
+    }
+    .btn-custom {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+</style>
+<div class="container mt-5 profile-container">
+    <h2 class="mb-4 text-center">Student Profile</h2>
+    <div class="card p-4 shadow-sm">
+        <div class="row">
+            <div class="col-md-4 text-center">
+                <img src="{{ student.photo.url }}" class="profile-photo" alt="Student Photo">
+            </div>
+            <div class="col-md-8 profile-info">
+                <h4><i class="fas fa-user"></i> {{ student.studentname }}</h4>
+                <p><i class="fas fa-envelope"></i> <strong>Email:</strong> {{ student.email }}</p>
+                <p><i class="fas fa-phone"></i> <strong>Phone:</strong> {{ student.phone }}</p>
+                <p><i class="fas fa-venus-mars"></i> <strong>Gender:</strong> {{ student.gender }}</p>
+                <p><i class="fas fa-chart-line"></i> <strong>Total Marks:</strong> {{ student.totalmark }}</p>
+                <p><i class="fas fa-percentage"></i> <strong>Percentage:</strong> {{ student.percentage }}%</p>
+                <p><i class="fas fa-graduation-cap"></i> <strong>Program:</strong> {{ student.programid.programname }}</p>
+                <p><i class="fas fa-users"></i> <strong>Batch:</strong> {{ student.batchid.batchname }}</p>
+                <p><i class="fas fa-map-marker-alt"></i> <strong>Location:</strong> {{ student.locationid.locationname }}</p>
+                <p><i class="fas fa-file"></i> <strong>Resume:</strong> <a href="{{ student.resume.url }}" target="_blank" class="btn btn-primary btn-sm btn-custom"><i class="fas fa-download"></i> Download</a></p>
+                <a href="{% url 'editstudent_profile' student_id=student.studentid %}" class="btn btn-warning mt-3 btn-custom"><i class="fas fa-edit"></i> Edit Profile</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'student/footer.html' %}

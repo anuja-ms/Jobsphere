@@ -1,0 +1,64 @@
+{% load static %}
+
+{% include 'company/header.html' %}
+
+<div class="container my-4">
+    <div class="card shadow-lg rounded">
+        <div class="card-header bg-primary text-white text-center">
+            <h3><i class="fas fa-briefcase"></i> Available Job Listings</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover text-center align-middle">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th><i class="fas fa-tasks"></i> Job Requirements</th>
+                            <th><i class="fas fa-chart-line"></i> Cutoff Mark</th>
+                            <th><i class="fas fa-image"></i> Job Photo</th>
+                            <th><i class="fas fa-calendar-alt"></i> Application End Date</th>
+                            <th><i class="fas fa-comment-alt"></i> Remark</th>
+                            <th><i class="fas fa-cogs"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in available %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ c.requirment }}</td>
+                            <td><span class="badge bg-info px-3 py-2">{{ c.cutoff }}</span></td>
+                            <td>
+                                <img src="{{ c.photo.url }}" alt="Job Image" class="rounded img-thumbnail" width="60">
+                            </td>
+                            <td><strong class="text-danger">{{ c.applicationend }}</strong></td>
+                            <td>{{ c.remark }}</td>
+                            <td>
+                                <!-- Edit Button -->
+                                <a href="{% url 'editavailable' jobid=c.jobid %}" 
+                                   class="btn btn-sm btn-warning me-1">
+                                    <i class="fas fa-edit"></i> Edit
+                                </a>
+                                
+                                <!-- Delete Button -->
+                                <a href="{% url 'deleteavailable' jobid=c.jobid %}" 
+                                   onclick="return confirm('Are you sure you want to delete this job?')"
+                                   class="btn btn-sm btn-danger">
+                                    <i class="fas fa-trash"></i> Delete
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-muted text-center">
+                                <i class="fas fa-exclamation-circle"></i> No jobs available.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'company/footer.html' %}

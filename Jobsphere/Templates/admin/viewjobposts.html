@@ -1,0 +1,112 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+<script>
+$(document).ready(function() {
+    $.ajaxSetup({
+        headers: { "X-CSRFToken": '{{ csrf_token }}' }
+    });
+
+    $("#department").change(function() {
+        var departmentid = $(this).val();
+        $.ajax({
+            type: "POST",
+            url: "{% url 'fillprogram' %}",
+            data: { did: departmentid },
+            dataType: "json",
+            success: function(data) {
+                $("#program").empty();
+                $("#program").append("<option value=''>--Select Program--</option>");
+                $.each(data, function(key, val) {
+                    var row = "<option value='" + val.programid + "'>" + val.programname + "</option>";
+                    $("#program").append(row);
+                });
+            }
+        });
+    });
+});
+</script>
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-dark text-white text-center">
+                    <h3 class="mb-0">Job Post Details</h3>
+                </div>
+                <div class="card-body py-4 px-5">
+                    <div class="row">
+                        <!-- Company Logo -->
+                        <div class="col-md-4 text-center">
+                            <img src="{{ jobposts.photo.url }}" width="250" height="250" alt="Requirement Post" class="img-fluid">
+                        </div>
+                      
+                        <!-- Job Post Details -->
+                        <div class="col-md-8">
+                            <p class="fw-bold">Requirements: <span class="fw-normal">{{ jobposts.requirment }}</span></p>
+                            <p class="fw-bold">Cut-off: <span class="fw-normal">{{ jobposts.cutoff }}</span></p>
+                            <p class="fw-bold">Post End Date: <span class="fw-normal">{{ jobposts.applicationend }}</span></p>
+                            <p class="fw-bold">Remark: <span class="fw-normal">{{ jobposts.remark }}</span></p>
+                        </div>
+                    </div>  
+
+                    <!-- Form Section -->
+                    <div class="mt-5">
+                        <h5 class="text-center mb-4">Student Applications</h5>
+                        <form action="{% url 'viewjobposts_process'  %}" method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="jobpost" value="{{ jobposts.jobid }}">
+                            <div class="row">
+                                <!-- Student Number -->
+                                 
+                                <div class="col-md-6 mb-3">
+                                    <label for="student_no" class="form-label fw-bold">Students Count</label>
+                                    <input type="text" class="form-control" name="Studentno" id="Studentno" required>
+                                </div>
+
+                                <!-- Batch Dropdown -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="batch" class="form-label fw-bold">Batch</label>
+                                    <select class="form-control" name="batch" id="batch" required>
+                                        <option value="">--Select Batch--</option>
+                                        {% for b in batch %}
+                                        <option value="{{ b.batchid }}">{{ b.batchname }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Department Dropdown -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="department" class="form-label fw-bold">Department</label>
+                                    <select class="form-control" name="department" id="department" required>
+                                        <option value="">--Select Department--</option>
+                                        {% for e in department %}
+                                        <option value="{{ e.departmentid }}">{{ e.departmentname }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Program Dropdown -->
+                                <div class="col-md-6 mb-3">
+                                    <label for="program" class="form-label fw-bold">Program</label>
+                                    <select name="program" id="program" class="form-control" required>
+                                        <option value="">--Select Program--</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="text-center mt-3">
+                                <button type="submit" class="btn btn-dark px-4">Submit Application</button>
+                            </div>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

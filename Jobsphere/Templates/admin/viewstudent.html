@@ -1,0 +1,135 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<script src="{% static 'admin/jquery-3.7.1.min.js' %}"></script>
+
+<script>
+    $(document).ready(function() {
+        $.ajaxSetup({
+            headers: { "X-CSRFToken": '{{csrf_token}}' }
+        });
+
+        $('#department').change(function () {
+            var departmentid = $(this).val();
+            $('#program').html('<option value="">Loading...</option>');
+
+            $.ajax({
+                type: "POST",
+                url: '{% url "fillprogram" %}',
+                data: { did: departmentid },
+                dataType: "json",
+                success: function (data) {
+                    $('#program').empty().append('<option value="">--Select Program--</option>');
+                    $.each(data, function (key, val) {
+                        $('#program').append('<option value="'+val.programid+'">'+val.programname+'</option>');
+                    });
+                }
+            });
+        });
+
+        $('#program').change(function () {
+            var programid = $(this).val();
+            $('#students').html('<tr><td colspan="9" class="text-center text-muted"><i class="fas fa-spinner fa-spin"></i> Loading...</td></tr>');
+
+            $.ajax({
+                type: "POST",
+                url: '{% url "fillstudents" %}',
+                data: { sid: programid },
+                dataType: "json",
+                success: function (data) {
+                    $('#students').empty();
+                    let s = 1;
+
+                    $.each(data, function (key, val) {
+                        var id = val.studentid;
+                        var deleteurl = '{% url "deletestudent" 0 %}'.replace('0', id);
+                        var editurl = '{% url "editstudent" 0 %}'.replace('0', id);
+
+                        var row = `<tr>
+                            <td class="text-center">${s++}</td>
+                            <td class="text-center"><img src="/images/${val.photo}" class="img-thumbnail rounded-circle" style="width: 50px; height: 50px;"></td>
+                            <td>${val.studentname}</td>
+                            <td>${val.email}</td>
+                            <td>${val.phone}</td>
+                            <td class="text-center">${val.totalmark}</td>
+                            <td class="text-center">${val.percentage}%</td>
+                            <td class="text-center">
+                                <a href="/images/${val.resume}" target="_blank" class="btn btn-sm btn-secondary"><i class="fas fa-file-pdf"></i> View Resume</a>
+                            </td>
+                            <td class="text-center">
+                                <a href="${editurl}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i> Update</a>
+                                <a href="${deleteurl}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i> Delete</a>
+                            </td>
+                        </tr>`;
+                        $('#students').append(row);
+                    });
+
+                    if (data.length === 0) {
+                        $('#students').html('<tr><td colspan="9" class="text-center text-muted">No students found</td></tr>');
+                    }
+                }
+            });
+        });
+    });
+</script>
+
+<div class="container mt-4">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-primary text-white text-center">
+            <h4><i class="fas fa-users"></i> Student List</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label for="batch" class="form-label fw-bold">Batch</label>
+                    <select class="form-control" name="batch" id="batch" required>
+                        <option value="">--Select Batch--</option>
+                        {% for b in batch %}
+                            <option value="{{ b.batchid }}">{{ b.batchname }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="department" class="form-label fw-bold">Department</label>
+                    <select class="form-control" name="department" id="department" required>
+                        <option value="">--Select Department--</option>
+                        {% for e in department %}
+                            <option value="{{ e.departmentid }}">{{ e.departmentname }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label for="program" class="form-label fw-bold">Program</label>
+                    <select name="program" id="program" class="form-control" required>
+                        <option value="">--Select Program--</option>
+                    </select>
+                </div>
+            </div>
+            <div class="table-responsive mt-4">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="bg-dark text-white">
+                        <tr>
+                            <th>#</th>
+                            <th>Photo</th>
+                            <th>Student Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Mark</th>
+                            <th>Percentage</th>
+                            <th>Resume</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students">
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">Select a program to view students</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}

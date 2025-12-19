@@ -1,0 +1,41 @@
+{% load static %}
+{% include 'student/header.html' %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card shadow-lg p-4">
+                <div class="card-header bg-primary text-white text-center">
+                    <h3>Training Class details</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table table-bordered text-center align-middle">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Sl no</th>
+                                <th>Class Name</th>
+                                <th>Schedule Date</th>
+                                <th>classtype</th>
+                                <th>Hour</th>
+                                <th>details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in trainingclass %}
+                            <tr>
+                                <td>{{ forloop.counter }}</td>
+                                <td>{{ c.classname}}</td>
+                                <td>{{ c.scheduldate }}</td>
+                                <td>{{ c.classtype}}</td>
+                                <td>{{ c.hour}}</td>
+                                <td>{{ c.details}}</td>
+
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% include 'student/footer.html' %}

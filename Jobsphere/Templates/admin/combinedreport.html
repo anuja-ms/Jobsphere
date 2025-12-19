@@ -1,0 +1,141 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="container text-center mt-5">
+    <br><br>
+    <h2 class="mb-4"><i class="fas fa-chart-bar"></i> Student Statistics Dashboard</h2>
+    <div class="row">
+        <!-- Pie Chart for Student Distribution -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-3 bg-white rounded">
+                <div class="card-body">
+                    <h4 class="card-title"><i class="fas fa-user-graduate"></i> Student Distribution by Program</h4>
+                    <div id="pie-chart-container" style="max-width: 500px; margin: auto;">
+                        <canvas id="pie-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bar Chart for Placed Students -->
+        <div class="col-md-6">
+            <div class="card shadow-lg p-3 bg-white rounded">
+                <div class="card-body">
+                    <h4 class="card-title"><i class="fas fa-briefcase"></i> Placed Students by Department</h4>
+                    <div id="bar-chart-container" style="max-width: 600px; margin: auto;">
+                        <canvas id="bar-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Company Details Section -->
+    <div class="card shadow-lg p-3 mt-4 bg-white rounded">
+        <div class="card-header text-center">
+            <h4 class="card-title"><i class="fas fa-building"></i> Company Details</h4>
+            <p class="card-category">List of confirmed companies</p>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive table-hover table-sales">
+                <table class="table table-striped table-bordered">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>Logo</th>
+                            <th>Company Name</th>
+                            <th class="text-end">Email</th>
+                            <th class="text-end">Phone</th>
+                            <th class="text-end">Location</th>
+                            <th class="text-end">Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in company %}
+                        <tr>
+                            <td>
+                                {% if c.logo %}
+                                    <img src="{{ c.logo.url }}" alt="Company Logo" class="img-thumbnail" style="width: 100px; height: auto;">
+                                {% else %}
+                                    No Logo
+                                {% endif %}
+                            </td>
+                            <td>{{ c.companyname }}</td>
+                            <td class="text-end">{{ c.email }}</td>
+                            <td class="text-end">{{ c.phone }}</td>
+                            <td class="text-end">{{ c.locationid.locationname }}</td>
+                            <td class="text-end">{{ c.description }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No confirmed companies found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>    
+        </div>
+    </div>
+</div>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var pieCtx = document.getElementById('pie-chart').getContext('2d');
+        var barCtx = document.getElementById('bar-chart').getContext('2d');
+
+        // Pie Chart Configuration
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: {% autoescape off %} {{ pie_labels|safe }} {% endautoescape %},
+                datasets: [{
+                    data: {% autoescape off %} {{ pie_data|safe }} {% endautoescape %},
+                    backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#FF33A1', '#FFDB33'],
+                    borderColor: '#ffffff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+
+        // Bar Chart Configuration
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: {% autoescape off %} {{ bar_labels|safe }} {% endautoescape %},
+                datasets: [{
+                    label: 'Student Count',
+                    data: {% autoescape off %} {{ bar_data|safe }} {% endautoescape %},
+                    backgroundColor: ['#FF5733', '#33FF57', '#3357FF', '#FF33A1', '#FFDB33'],
+                    borderColor: '#ffffff',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+
+{% include 'admin/footer.html' %}

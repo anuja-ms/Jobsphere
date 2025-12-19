@@ -1,0 +1,79 @@
+{% load static %}
+{% include 'admin/header.html' %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-dark text-white text-center">
+                    <h3 class="mb-0">Company Details</h3>
+                </div>
+                <div class="card-body py-4 px-5">
+                    <form action="" method="POST">
+                        {% csrf_token %}
+
+                        <!-- Company Logo -->
+                        <div class="text-center mb-4">
+                            <img src="{{ company.logo.url }}" class="rounded-circle border shadow" width="150" height="150" alt="Company Logo">
+                        </div>
+
+                        <!-- Company Name -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Company Name</label>
+                            <input type="text" class="form-control bg-light border-0" value="{{company.companyname}}" readonly />
+                        </div>
+
+                        <!-- Company Email -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Company Email</label>
+                            <input type="text" class="form-control bg-light border-0" value="{{company.email}}" readonly />
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Phone</label>
+                            <input type="text" class="form-control bg-light border-0" value="{{company.phone}}" readonly />
+                        </div>
+
+                        <!-- Location -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">Location</label>
+                            <input type="text" class="form-control bg-light border-0" value="{{company.locationid.locationname}}" readonly />
+                        </div>
+
+                        <!-- District -->
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">District</label>
+                            <input type="text" class="form-control bg-light border-0" value="{{company.locationid.districtid.districtname}}" readonly />
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-bold">Description</label>
+                            <textarea class="form-control bg-light border-0" rows="3" readonly>{{company.description}}</textarea>
+                        </div>
+
+                        <!-- Upload Company Licence -->
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-bold">Company Licence</label><br>
+                            {% if company.idproof %}
+                                <a href="{{ company.idproof.url }}" target="_blank" class="btn btn-outline-secondary">View Licence</a>
+                            {% else %}
+                                <p class="text-muted">No licence uploaded</p>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'acceptcompany' id=company.loginid_id %}" class="btn btn-success px-4">Accept</a>
+                            <a href="{% url 'rejectcompany' id=company.loginid_id %}" class="btn btn-danger px-4">Reject</a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'admin/footer.html' %}
